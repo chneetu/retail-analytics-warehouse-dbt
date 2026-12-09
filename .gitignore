@@ -16,3 +16,7 @@ dbt_project/logs/
 
 # OS
 .DS_Store
+
+# Separate repo
+live-api-elt-dbt-pipeline/
+retail-analytics-warehouse-dbt/
