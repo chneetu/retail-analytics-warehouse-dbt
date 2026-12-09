@@ -1,13 +1,23 @@
 name: dbt CI
 
 on:
+  push:
+    branches:
+      - main
   pull_request:
     branches:
       - main
 
+concurrency:
+  group: dbt-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   dbt-build-and-test:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: retail-analytics-warehouse-dbt
 
     steps:
       - name: Checkout repository
@@ -17,20 +27,49 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: retail-analytics-warehouse-dbt/requirements.txt
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Generate sample CI data & load into DuckDB
+      - name: Generate initial CI data & load into DuckDB
         run: |
           python ingestion/generate_daily_data.py --batch-date 2026-01-01 --days 3 --orders-per-day 25 --output-dir data/ci_raw
           python ingestion/load_to_warehouse.py --raw-dir data/ci_raw --db-path data/ci_retail_warehouse.duckdb
 
-      - name: Run dbt build (models, snapshots, tests)
+      - name: Install dbt packages & run initial dbt build
         env:
           DBT_DUCKDB_PATH: ../data/ci_retail_warehouse.duckdb
         run: |
           cd dbt_project
+          dbt deps --profiles-dir .
           dbt build --target ci --profiles-dir .
+
+      - name: Test incremental re-run & idempotency (second batch)
+        env:
+          DBT_DUCKDB_PATH: ../data/ci_retail_warehouse.duckdb
+        run: |
+          python ingestion/generate_daily_data.py --batch-date 2026-01-04 --days 1 --orders-per-day 15 --output-dir data/ci_raw
+          python ingestion/load_to_warehouse.py --raw-dir data/ci_raw --db-path data/ci_retail_warehouse.duckdb --batch-date 2026-01-04
+          cd dbt_project
+          dbt build --target ci --profiles-dir .
+
+      - name: Generate dbt docs
+        env:
+          DBT_DUCKDB_PATH: ../data/ci_retail_warehouse.duckdb
+        run: |
+          cd dbt_project
+          dbt docs generate --target ci --profiles-dir .
+
+      - name: Upload dbt artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-ci-logs
+          path: |
+            retail-analytics-warehouse-dbt/dbt_project/logs/
+            retail-analytics-warehouse-dbt/dbt_project/target/
+          retention-days: 7

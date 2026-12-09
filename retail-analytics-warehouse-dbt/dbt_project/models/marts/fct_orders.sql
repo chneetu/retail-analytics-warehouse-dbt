@@ -2,7 +2,8 @@
     config(
         materialized='incremental',
         unique_key='order_id',
-        incremental_strategy='merge'
+        incremental_strategy='merge',
+        on_schema_change='append_new_columns'
     )
 }}
 
@@ -37,9 +38,9 @@ customer_scd as (
 select
     o.order_id,
     o.customer_id,
-    c.dbt_scd_id as customer_sk,
-    c.loyalty_tier as customer_loyalty_tier_at_order,
-    c.customer_city as customer_city_at_order,
+    coalesce(c.dbt_scd_id, md5(o.customer_id)) as customer_sk,
+    coalesce(c.loyalty_tier, 'unknown') as customer_loyalty_tier_at_order,
+    coalesce(c.customer_city, 'unknown') as customer_city_at_order,
     cast(strftime(cast(o.order_created_at as date), '%Y%m%d') as integer) as order_date_key,
     o.order_status,
     o.order_created_at,
