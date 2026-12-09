@@ -1,0 +1,5 @@
+payment_method,payment_method_label,is_digital
+upi,UPI,true
+credit_card,Credit Card,true
+wallet,Digital Wallet,true
+debit_card,Debit Card,true

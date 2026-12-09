@@ -48,6 +48,15 @@ models:
           - accepted_values:
               arguments:
                 values: ['placed', 'shipped', 'delivered', 'cancelled', 'returned']
+      - name: gross_order_amount
+        tests:
+          - non_negative
+      - name: refunded_amount
+        tests:
+          - non_negative
+      - name: net_revenue_amount
+        tests:
+          - non_negative
 
   - name: fct_order_items
     description: "Incremental line-item fact table (grain: 1 row per order_id + order_item_seq)."

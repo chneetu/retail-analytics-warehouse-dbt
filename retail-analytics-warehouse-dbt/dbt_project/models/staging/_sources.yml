@@ -4,14 +4,22 @@ sources:
   - name: raw
     schema: raw
     description: "Raw incremental e-commerce tables ingested from Parquet batches."
+    freshness:
+      warn_after: {count: 24, period: hour}
+      error_after: {count: 48, period: hour}
     tables:
       - name: orders
         description: "Raw order events (may contain duplicate order_ids across batches)."
+        loaded_at_field: "cast(updated_at as timestamptz)"
       - name: order_items
         description: "Raw line items per order."
+        loaded_at_field: "cast(batch_date as timestamp)"
       - name: payments
         description: "Raw payment transactions (supports split payments per order)."
+        loaded_at_field: "cast(paid_at as timestamptz)"
       - name: customers
         description: "Raw customer profile snapshots per batch."
+        loaded_at_field: "cast(updated_at as timestamptz)"
       - name: products
         description: "Raw product catalog."
+        loaded_at_field: "cast(batch_date as timestamp)"

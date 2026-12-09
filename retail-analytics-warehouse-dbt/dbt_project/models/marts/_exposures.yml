@@ -1,0 +1,20 @@
+version: 2
+
+exposures:
+  - name: executive_retail_dashboard
+    label: Executive Retail & LTV Dashboard
+    type: dashboard
+    maturity: high
+    description: >
+      Executive BI dashboard tracking daily GMV, net recognized revenue,
+      refunds, payment method mix, and customer cohort LTV.
+    depends_on:
+      - ref('fct_orders')
+      - ref('fct_order_items')
+      - ref('dim_customers')
+      - ref('dim_products')
+      - ref('dim_date')
+      - ref('mart_customer_cohorts')
+    owner:
+      name: chneetu
+      email: neetu.chaudhary13@gmail.com

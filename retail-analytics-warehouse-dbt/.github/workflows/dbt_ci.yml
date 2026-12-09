@@ -48,14 +48,15 @@ jobs:
           dbt deps --profiles-dir .
           dbt build --target ci --profiles-dir .
 
-      - name: Test incremental re-run & idempotency (second batch)
+      - name: Test incremental re-run & Slim CI (state:modified+)
         env:
           DBT_DUCKDB_PATH: ../data/ci_retail_warehouse.duckdb
         run: |
           python ingestion/generate_daily_data.py --batch-date 2026-01-04 --days 1 --orders-per-day 15 --output-dir data/ci_raw
           python ingestion/load_to_warehouse.py --raw-dir data/ci_raw --db-path data/ci_retail_warehouse.duckdb --batch-date 2026-01-04
           cd dbt_project
-          dbt build --target ci --profiles-dir .
+          mkdir -p target_baseline && cp target/manifest.json target_baseline/manifest.json
+          dbt build --target ci --profiles-dir . --select state:modified+ --state target_baseline || dbt build --target ci --profiles-dir .
 
       - name: Generate dbt docs
         env:

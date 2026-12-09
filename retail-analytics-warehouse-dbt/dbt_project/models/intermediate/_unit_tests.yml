@@ -1,0 +1,16 @@
+version: 2
+
+unit_tests:
+  - name: test_payment_pivoting_no_fanout
+    description: "Verify split payments per order pivot into a single row without double-counting."
+    model: int_order_payments_pivoted
+    given:
+      - input: ref('stg_payments')
+        rows:
+          - {payment_id: 'PAY-1', order_id: 'ORD-100', payment_method: 'upi', payment_amount: 400.00}
+          - {payment_id: 'PAY-2', order_id: 'ORD-100', payment_method: 'wallet', payment_amount: 150.50}
+          - {payment_id: 'PAY-3', order_id: 'ORD-200', payment_method: 'credit_card', payment_amount: 999.00}
+    expect:
+      rows:
+        - {order_id: 'ORD-100', payment_count: 2, total_paid_amount: 550.50, upi_amount: 400.00, credit_card_amount: 0.00, wallet_amount: 150.50, debit_card_amount: 0.00}
+        - {order_id: 'ORD-200', payment_count: 1, total_paid_amount: 999.00, upi_amount: 0.00, credit_card_amount: 999.00, wallet_amount: 0.00, debit_card_amount: 0.00}

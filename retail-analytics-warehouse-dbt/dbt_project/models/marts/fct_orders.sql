@@ -48,12 +48,21 @@ select
     coalesce(ot.item_count, 0) as item_count,
     coalesce(ot.total_units, 0) as total_units,
     coalesce(ot.gross_order_amount, 0) as gross_order_amount,
+    case
+        when o.order_status in ('cancelled', 'returned') then coalesce(ot.gross_order_amount, 0)
+        else 0
+    end as refunded_amount,
+    case
+        when o.order_status = 'delivered' then coalesce(ot.gross_order_amount, 0)
+        else 0
+    end as net_revenue_amount,
     coalesce(p.total_paid_amount, 0) as total_paid_amount,
     coalesce(p.upi_amount, 0) as upi_amount,
     coalesce(p.credit_card_amount, 0) as credit_card_amount,
     coalesce(p.wallet_amount, 0) as wallet_amount,
     coalesce(p.debit_card_amount, 0) as debit_card_amount,
-    coalesce(p.payment_count, 0) as payment_count
+    coalesce(p.payment_count, 0) as payment_count,
+    current_timestamp as dbt_updated_at
 from orders o
 left join order_totals ot
     on o.order_id = ot.order_id
