@@ -1,0 +1,47 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Deduplicated, type-casted orders from raw."
+    columns:
+      - name: order_id
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        tests:
+          - not_null
+
+  - name: stg_order_items
+    description: "Deduplicated order line items."
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+      - name: product_id
+        tests:
+          - not_null
+
+  - name: stg_payments
+    description: "Deduplicated payment transactions."
+    columns:
+      - name: payment_id
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_customers
+    description: "Latest deduplicated customer records."
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_products
+    description: "Deduplicated product catalog."
+    columns:
+      - name: product_id
+        tests:
+          - unique
+          - not_null

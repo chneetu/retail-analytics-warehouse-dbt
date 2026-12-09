@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: "Raw incremental e-commerce tables ingested from Parquet batches."
+    tables:
+      - name: orders
+        description: "Raw order events (may contain duplicate order_ids across batches)."
+      - name: order_items
+        description: "Raw line items per order."
+      - name: payments
+        description: "Raw payment transactions (supports split payments per order)."
+      - name: customers
+        description: "Raw customer profile snapshots per batch."
+      - name: products
+        description: "Raw product catalog."
